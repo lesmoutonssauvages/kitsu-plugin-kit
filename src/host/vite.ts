@@ -161,7 +161,8 @@ export const kitsuPluginsDev = ({
         },
         resolve: {
           // The kit and the plugin frontends have their own node_modules;
-          // without this they would get a second router, store and i18n.
+          // without this they would get a second router, store, i18n and
+          // Lucide.
           dedupe: [...DEFAULT_SHARED_DEPS]
         },
         // The host runtime imports the virtual module above, which esbuild

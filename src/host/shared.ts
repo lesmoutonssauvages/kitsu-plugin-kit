@@ -1,3 +1,4 @@
+import * as lucideVue from '@lucide/vue'
 import * as vue from 'vue'
 import * as vueI18n from 'vue-i18n'
 import * as vueRouter from 'vue-router'
@@ -20,7 +21,8 @@ export const publishSharedModules = (): void => {
       vue,
       'vue-router': vueRouter,
       vuex,
-      'vue-i18n': vueI18n
+      'vue-i18n': vueI18n,
+      '@lucide/vue': lucideVue
     }
   }
 }

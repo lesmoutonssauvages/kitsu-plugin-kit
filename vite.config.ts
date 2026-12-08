@@ -14,6 +14,7 @@ const external = (id: string): boolean =>
     'vue-router',
     'vue-i18n',
     'vuex',
+    '@lucide/vue',
     'vite',
     '@vitejs/plugin-vue',
     'fs',

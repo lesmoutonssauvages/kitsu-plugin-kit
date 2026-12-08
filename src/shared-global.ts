@@ -7,6 +7,13 @@ export const SHARED_GLOBAL = '__KITSU_SHARED__'
 
 /**
  * Packages a plugin must never bundle: two copies of Vue (or of the router,
- * store, i18n instances) inside one page break reactivity and injection.
+ * store, i18n, or Lucide, which closes over Vue) inside one page break
+ * reactivity and injection.
  */
-export const DEFAULT_SHARED_DEPS = ['vue', 'vue-router', 'vuex', 'vue-i18n']
+export const DEFAULT_SHARED_DEPS = [
+  'vue',
+  'vue-router',
+  'vuex',
+  'vue-i18n',
+  '@lucide/vue'
+]

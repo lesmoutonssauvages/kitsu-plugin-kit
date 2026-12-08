@@ -272,11 +272,12 @@ to override. Vite also injects `__KITSU_PLUGIN_ID__` for `definePlugin`.
 This produces a single `dist/plugin.js` (plus lazy chunks) with the stylesheet
 inlined, served by Zou at `/api/plugins/<id>/frontend/plugin.js`.
 
-`vue`, `vue-router`, `vuex` and `vue-i18n` are not bundled: imports are
-rewritten to read the host instances from `globalThis.__KITSU_SHARED__`. They
-must still be installed as plugin dependencies **at the versions the host
-uses** — the build reads their export lists to generate the shims, and a
-version mismatch means missing or extra names.
+`vue`, `vue-router`, `vuex`, `vue-i18n` and `@lucide/vue` are not bundled:
+imports are rewritten to read the host instances from
+`globalThis.__KITSU_SHARED__`. They must still be installed as plugin
+dependencies **at the versions the host uses** — the build reads their export
+lists to generate the shims, and a version mismatch means missing or extra
+names.
 
 ## Development
 
@@ -301,7 +302,8 @@ Origin-only URLs load `/src/index.ts` (the default plugin Vite entry). Pass a
 full path to override, e.g. `my-plugin=http://127.0.0.1:5173/src/main.ts`.
 
 The host `import()`s those URLs (CORS is open on the plugin servers). Vue /
-router / store / i18n still come from the host via `globalThis.__KITSU_SHARED__`.
+router / store / i18n / Lucide still come from the host via
+`globalThis.__KITSU_SHARED__`.
 Edits hot-reload on the plugin Vite; entry changes deactivate and reactivate
 the plugin in place.
 
