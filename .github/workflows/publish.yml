@@ -7,8 +7,11 @@ on:
       - '[0-9]*.[0-9]*.[0-9]*'
   workflow_dispatch:
 
+# id-token must be granted here too: a top-level permissions block
+# otherwise defaults omitted scopes to none for the whole workflow.
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   check:
@@ -26,16 +29,27 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Do not set registry-url: setup-node would write
-      # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}, and with no
-      # NODE_AUTH_TOKEN npm sends an empty/invalid token instead of OIDC.
+      # No registry-url: setup-node would write an empty _authToken and
+      # npm would skip OIDC (E401 / ENEEDAUTH).
       - uses: actions/setup-node@v5
         with:
           node-version: 24
 
       # Trusted publishing: npm >= 11.5.1. Staged publishing: npm >= 11.15.0.
+      # npm 12.0.0 broke provenance (missing sigstore); fixed in 12.0.1+.
       - name: Ensure recent npm CLI
         run: npm install -g npm@latest
+
+      - name: Show npm / OIDC environment
+        run: |
+          node --version
+          npm --version
+          if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
+            echo "ACTIONS_ID_TOKEN_REQUEST_URL is set"
+          else
+            echo "ACTIONS_ID_TOKEN_REQUEST_URL is NOT set (id-token permission missing)"
+            exit 1
+          fi
 
       - run: npm ci
 
@@ -51,9 +65,9 @@ jobs:
             exit 1
           fi
 
-      # OIDC only. The trusted publisher must allow `npm stage publish` and
-      # must NOT allow `npm publish`. A maintainer then 2FA-approves the stage.
+      # OIDC only. Trusted publisher: stage only; approve + 2FA on npmjs.com.
+      # --loglevel silly prints why OIDC was skipped / refused (silent otherwise).
       - name: Stage package on npm
         run: |
           unset NODE_AUTH_TOKEN
-          npm stage publish --access public
+          npm stage publish --access public --loglevel silly
