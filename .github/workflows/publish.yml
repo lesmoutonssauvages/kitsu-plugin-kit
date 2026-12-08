@@ -26,10 +26,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # Do not set registry-url: setup-node would write
+      # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}, and with no
+      # NODE_AUTH_TOKEN npm sends an empty/invalid token instead of OIDC.
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
 
       # Trusted publishing: npm >= 11.5.1. Staged publishing: npm >= 11.15.0.
       - name: Ensure recent npm CLI
@@ -52,4 +54,6 @@ jobs:
       # OIDC only. The trusted publisher must allow `npm stage publish` and
       # must NOT allow `npm publish`. A maintainer then 2FA-approves the stage.
       - name: Stage package on npm
-        run: npm stage publish --access public
+        run: |
+          unset NODE_AUTH_TOKEN
+          npm stage publish --access public
