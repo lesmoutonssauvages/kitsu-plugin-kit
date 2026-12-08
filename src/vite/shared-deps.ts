@@ -110,18 +110,23 @@ const collectExportNames = async (
 
 const buildShim = (name: string, exportNames: string[]): string =>
   [
-    `const __kitsuShared = globalThis.${SHARED_GLOBAL}`,
-    `if (!__kitsuShared) {`,
-    `  throw new Error('Kitsu plugin: host shared modules are missing (globalThis.${SHARED_GLOBAL}).')`,
+    `const __kitsuRead = (exportName) => {`,
+    `  const __kitsuShared = globalThis.${SHARED_GLOBAL}`,
+    `  if (!__kitsuShared) {`,
+    `    throw new Error('Kitsu plugin: host shared modules are missing (globalThis.${SHARED_GLOBAL}).')`,
+    `  }`,
+    `  const __kitsuModule = __kitsuShared.modules[${JSON.stringify(name)}]`,
+    `  if (!__kitsuModule) {`,
+    `    throw new Error('Kitsu plugin: the host does not share ${name}.')`,
+    `  }`,
+    `  return exportName === 'default'`,
+    `    ? (__kitsuModule.default ?? __kitsuModule)`,
+    `    : __kitsuModule[exportName]`,
     `}`,
-    `const __kitsuModule = __kitsuShared.modules[${JSON.stringify(name)}]`,
-    `if (!__kitsuModule) {`,
-    `  throw new Error('Kitsu plugin: the host does not share ${name}.')`,
-    `}`,
-    `export default __kitsuModule.default ?? __kitsuModule`,
+    `export default /* @__PURE__ */ __kitsuRead('default')`,
     ...exportNames.map(
       exportName =>
-        `export const ${exportName} = __kitsuModule[${JSON.stringify(exportName)}]`
+        `export const ${exportName} = /* @__PURE__ */ __kitsuRead(${JSON.stringify(exportName)})`
     ),
     ''
   ].join('\n')
@@ -155,7 +160,10 @@ export const kitsuSharedDeps = ({
     },
 
     resolveId(source) {
-      return shared.includes(source) ? VIRTUAL_PREFIX + source : null
+      if (!shared.includes(source)) return null
+      // Named exports are pure lookups. Without this, a package with
+      // thousands of exports (@lucide/vue) keeps every one in the bundle.
+      return { id: VIRTUAL_PREFIX + source, moduleSideEffects: false }
     },
 
     async load(id) {
